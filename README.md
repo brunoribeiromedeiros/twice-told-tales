@@ -47,6 +47,10 @@ A link can set the game up, e.g. for playtests. The choice is kept as if made in
 
 They combine: `https://kyando.github.io/twice-told-tales/?mode=words&voice=british`.
 
+### Dictionary
+
+As on a Kindle, pressing and holding any word of a scene (or right-clicking it) shows what it means, on the chapter's screen, in the full-screen reader and in the player's edition. `npm run dictionary` builds `public/dictionary.json` from every passage word: meanings from [WordNet 3.0](https://wordnet.princeton.edu/) (its licence ships as `public/licenses/wordnet.txt`), with hand-written notes in `scripts/glossary.ts` where WordNet's sense would mislead in the scene (Austen's *engaged*, the Carol's *spirits*, Alice's *tarts*). Run it again after changing passages; a test fails until you do. It needs a small Python environment once (see the top of `scripts/dictionary.ts`).
+
 ## Paper edition
 
 Two printable prototypes, built from the same chapters:
@@ -84,6 +88,7 @@ Only public-domain texts and illustrations: Austen's and Carroll's texts and the
 - Tenniel's 42 drawings, from Wikimedia Commons' scans of the 1869 German edition, printed from the original woodblocks (black and white: kept for a printed book), and the 20 he coloured for *The Nursery "Alice"* (1890), whole-page scans on Wikimedia Commons, which the game uses;
 - all of Brooke's *Story of the Three Little Pigs* from Project Gutenberg (ebook #18155). Its plates are only about 500 pixels tall; a better scan would sharpen the desk on large screens.
 
+- the dictionary's meanings come from WordNet 3.0, copyright 2006 by Princeton University, free to use and share under its licence (`public/licenses/wordnet.txt`).
 - for the books added later: Rackham’s *A Christmas Carol* (1915; he died in 1939, Gutenberg #24022), Thomson’s *Sense and Sensibility* (Gutenberg #21839), Townsend’s *Jane Eyre* (1897; he died in 1920, Gutenberg #1260), Merrill’s *Little Women* (1880; he died in 1936, Gutenberg #37106), and the Thomson and Brock *Persuasion* and *Emma* scans on Wikimedia Commons. Brock’s *Persuasion* plates are only 600 pixels tall there; better scans would sharpen them.
 
 `npm run art:fetch` downloads them all again, and `npm run art:fetch -- tenniel brooke` only some (sources: `thomson`, `brock`, `tenniel`, `nursery`, `brooke`, `rackham`, `persuasion`, `emma`, `sense`, `townsend`, `merrill`). `public/art/catalog.json` records each picture's chapter, caption and source. Page scans are trimmed in the browser with each level's `crop`, and a yellowed black-and-white scan is whitened too; a coloured plate is marked `colour`, so it keeps its colours.

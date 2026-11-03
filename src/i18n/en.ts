@@ -24,6 +24,14 @@ export const en = {
   'reader.speed': 'Reading speed',
   'reader.normal': 'Normal',
   'reader.position': 'Where the reading is',
+  'reader.define': 'Press and hold a word to see what it means',
+
+  'define.label': 'What “{word}” means',
+  'define.from': 'from “{word}”',
+  'define.name': 'A name in {book}.',
+  'define.none': 'This word isn’t in the dictionary.',
+  'define.failed': 'The dictionary could not be opened. Try again in a moment.',
+
   'level.decoy': 'In the story, but not hidden here',
   'level.board': 'Letters',
   'level.hint': 'Drag across the letters',
@@ -134,6 +142,7 @@ export const en = {
   'settings.eraseAll': 'Erase all progress',
 
   'credits.title': 'About the books',
+  'credits.dictionary': 'Word meanings come from WordNet 3.0, copyright 2006 by Princeton University, used under its licence (licenses/wordnet.txt), with notes of our own for older senses.',
   'credits.intro': 'Every story and picture here is in the public domain: old enough to belong to everyone. The scenes are retold for this game; the pictures are the books’ original illustrations.',
 
   'erase.title': 'Start the book again?',
@@ -152,6 +161,8 @@ export const en = {
   'help.passageRead': 'Read the scene',
   'help.passageReadBody': 'Nothing says which words are hidden. Read closely, then look for them.',
   'help.markedReadBody': 'The words hidden in the letters are marked in it. Find them on the board.',
+  'help.define': 'Look up a word',
+  'help.defineBody': 'Press and hold any word of the scene to see what it means.',
   'help.passageRevealBody': 'Each word you find lights up in the scene and draws its piece of the illustration.',
   'help.note': 'Words read either way, and you can tap letter by letter too.',
   'help.go': 'Let’s read',

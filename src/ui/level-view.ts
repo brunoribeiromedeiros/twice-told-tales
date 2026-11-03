@@ -20,6 +20,7 @@ import type { Sfx } from './sfx.ts';
 import { narrationFor, type Accent } from '../narration/index.ts';
 import { lightSpokenWord, Narrator } from './narrator.ts';
 import { buildPassage } from './passage-dom.ts';
+import { closeDefinition, holdToDefine } from './define.ts';
 import { openReader } from './reader.ts';
 
 export interface LevelViewOptions {
@@ -190,6 +191,8 @@ export class LevelView {
     // Every word is its own element (in passageTokens' order), so the narration can follow along.
     const parts = passageParts(story.text, BOOKS[def.book].names);
     const dom = buildPassage(parts, 'passage-sentence');
+    // Holding a word looks it up; tapping still opens the reader.
+    holdToDefine(dom.words, def.book);
     dom.hidden.forEach((mark, word) => {
       this.chips[p.words.find((w) => w.text === word)!.index] = mark;
       if (marked) mark.classList.add('is-target');
@@ -228,6 +231,7 @@ export class LevelView {
         found: new Set(p.words.filter((w) => this.s.isFound(w.index)).map((w) => w.text)),
         marked,
         narrator: this.narrator,
+        book: def.book,
       }),
     );
     this.passageBox.setAttribute('role', 'button');
@@ -482,6 +486,7 @@ export class LevelView {
 
   destroy(): void {
     this.destroyed = true;
+    closeDefinition();
     this.narrator?.destroy();
     this.resizeObserver.disconnect();
     this.pieces.destroy();

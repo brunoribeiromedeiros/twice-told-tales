@@ -19,7 +19,8 @@
     "levels:check": "node scripts/check-specs.ts",
     "narrate": "node scripts/narrate.ts",
     "kids:generate": "node scripts/kids-generate.ts",
-    "kids:render": "node scripts/kids-render.ts"
+    "kids:render": "node scripts/kids-render.ts",
+    "dictionary": "node scripts/dictionary.ts"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.5.3",

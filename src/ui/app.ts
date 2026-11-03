@@ -446,6 +446,13 @@ export class App {
       h('i'),
       h('i'),
     );
+    // A word held, and its meaning in a card above it.
+    const lookUp = h(
+      'div',
+      { class: 'help-define', 'aria-hidden': 'true' },
+      h('span', { class: 'help-define-card' }, h('i'), h('i')),
+      h('b', {}, 'Tale'),
+    );
     const reading = this.save.settings.clue === 'passage';
     const step = (art: Node, title: MessageKey, body: MessageKey) =>
       h('li', { class: 'help-step' }, art, h('div', {}, h('h3', {}, t(title)), h('p', {}, t(body))));
@@ -463,6 +470,7 @@ export class App {
           step(page, 'help.passageRead', reading ? 'help.passageReadBody' : 'help.markedReadBody'),
           step(board, 'help.trace', 'help.traceBody'),
           step(picture, 'help.reveal', 'help.passageRevealBody'),
+          step(lookUp, 'help.define', 'help.defineBody'),
         ),
         h('p', { class: 'help-note' }, t('help.note')),
       ),
@@ -479,7 +487,7 @@ export class App {
     openModal({
       title: t('credits.title'),
       className: 'modal--credits',
-      body: h('div', { class: 'credits-text' }, h('p', {}, t('credits.intro')), h('ul', {}, ...books)),
+      body: h('div', { class: 'credits-text' }, h('p', {}, t('credits.intro')), h('ul', {}, ...books), h('p', {}, t('credits.dictionary'))),
     });
   }
 

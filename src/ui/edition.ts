@@ -10,6 +10,7 @@ import { ICONS } from './icons.ts';
 import { lightSpokenWord, Narrator } from './narrator.ts';
 import { presentDialog } from './overlay.ts';
 import { buildPassage } from './passage-dom.ts';
+import { holdToDefine } from './define.ts';
 import { loadPicture } from './picture.ts';
 
 export interface EditionOptions {
@@ -56,6 +57,7 @@ export function openEdition(o: EditionOptions): void {
     h('p', { class: 'edition-by' }, t('edition.by', { author: book.author, year: book.year })),
     artists.length ? h('p', { class: 'edition-artists' }, t('edition.pictures', { artists: artists.join(', ') })) : '',
     h('p', { class: 'edition-count' }, tn('edition.count', o.total, { done: chapters.length })),
+    h('p', { class: 'edition-tip' }, t('reader.define')),
   );
 
   // Each chapter: its heading, its picture (trimmed, fetched as it comes into view), its scene.
@@ -65,6 +67,7 @@ export function openEdition(o: EditionOptions): void {
     const dom = buildPassage(passageParts(def.story.text, BOOKS[def.book].names), 'edition-sentence');
     dom.hidden.forEach((mark) => mark.classList.add('is-found'));
     words.push(dom.words);
+    holdToDefine(dom.words, def.book);
     const narration = narrationFor(def.id, o.accent);
     narrators.push(narration && narration.words.length === dom.words.length ? new Narrator(narration) : null);
     const img = h('img', { alt: def.story.caption, decoding: 'async' });

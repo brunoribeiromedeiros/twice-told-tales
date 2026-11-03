@@ -5,6 +5,7 @@ import { ICONS } from './icons.ts';
 import type { Narrator } from './narrator.ts';
 import { presentDialog } from './overlay.ts';
 import { buildPassage } from './passage-dom.ts';
+import { holdToDefine } from './define.ts';
 
 export interface ReaderOptions {
   eyebrow: string;
@@ -16,6 +17,8 @@ export interface ReaderOptions {
   marked?: boolean;
   /** The chapter's recorded reading; without one, the reader is just the text, large. */
   narrator: Narrator | null;
+  /** The book the scene is from, for the dictionary. */
+  book: string;
 }
 
 /** Reading speeds to pick from: YouTube's, slower ones for learners and faster ones for a reread. */
@@ -77,13 +80,14 @@ export function openReader(o: ReaderOptions): void {
     el.classList.toggle('is-found', o.found.has(word));
     if (o.marked) el.classList.add('is-target');
   });
+  holdToDefine(dom.words, o.book);
   const text = h('div', { class: 'reader-text' }, ...dom.sentences);
   const scroller = h('div', { class: 'reader-scroll' }, text);
   const dialog = h('dialog', { class: 'reader', 'aria-label': o.title });
   const head = h(
     'header',
     { class: 'reader-head' },
-    h('div', { class: 'reader-title' }, h('p', { class: 'eyebrow' }, o.eyebrow), h('h2', {}, o.title)),
+    h('div', { class: 'reader-title' }, h('p', { class: 'eyebrow' }, o.eyebrow), h('h2', {}, o.title), h('p', { class: 'reader-tip' }, t('reader.define'))),
     h('button', { type: 'button', class: 'icon-btn reader-close', 'aria-label': t('modal.close'), title: t('modal.close'), onclick: () => dialog.close() }, svg(ICONS.close)),
   );
   dialog.append(head, scroller);
