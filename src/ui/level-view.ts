@@ -5,6 +5,8 @@ import { HOLE_LETTER, insideWord, matchTrace, type Word } from '../core/puzzle.t
 import { steer } from '../core/steer.ts';
 import type { Clue } from '../game/save.ts';
 import type { Session } from '../game/session.ts';
+import { GOLD, type ChapterPurse, type Reward, type Wallet } from '../game/wallet.ts';
+import { floatGold, goldCounter } from './room.ts';
 import { t, tn } from '../i18n/index.ts';
 import { buzz, sharePicture } from '../native.ts';
 import { Desk } from './desk.ts';
@@ -47,8 +49,10 @@ export interface LevelViewOptions {
   guide?: boolean;
   /** The guide is over (or the chapter was finished during it): not to be shown again. */
   onGuided?(): void;
-  /** Has the chapter been finished without a hint (now or before)? Its desk shows the seal. */
-  sealed?(): boolean;
+  /** The player's gold: hints cost some. */
+  wallet: Wallet;
+  /** Pays for the words found, on a first play of the chapter; null when played again. */
+  purse: ChapterPurse | null;
   /** On the book's last chapter: opens the player's edition of the book, from its desk. */
   onEdition?(): void;
 }
@@ -69,6 +73,9 @@ function startsStraight(path: number[], cols: number): boolean {
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** A name as the story writes it: SCROOGE is Scrooge. */
+const title = (word: string) => word.charAt(0) + word.slice(1).toLowerCase();
 
 /** A heading arrow to the previous or next chapter; disabled without somewhere to go. */
 const arrow = (label: string, glyph: string, go?: () => void) =>
@@ -148,6 +155,9 @@ export class LevelView {
   private nextArrow!: HTMLButtonElement;
   /** The word being hinted at, and how much of it is shown (1 to HINT_STEPS). */
   private hint: { word: number; step: number } | null = null;
+  private readonly gold: { el: HTMLElement; destroy(): void };
+  /** Gold earned in this chapter, this time: the desk adds it up. */
+  private earned = 0;
   private readonly hintButton: HTMLButtonElement;
   /** The first chapter's guide: 1 while tracing the shown word, 2 after it, 3 at the hint; 0 when off. */
   private guideStep = 0;
@@ -171,9 +181,11 @@ export class LevelView {
     const marked = this.clue === 'list';
     this.hintButton = h(
       'button',
-      { type: 'button', class: 'hint-btn', 'aria-label': t('hint.button'), title: t('hint.button'), onclick: () => this.takeHint() },
+      { type: 'button', class: 'hint-btn', 'aria-label': t('hint.button', { gold: GOLD.hint }), title: t('hint.button', { gold: GOLD.hint }), onclick: () => this.takeHint() },
       svg(ICONS.bulb),
+      h('span', { class: 'hint-cost', 'aria-hidden': 'true' }, String(GOLD.hint)),
     );
+    this.gold = goldCounter(opts.wallet);
     this.dots = h('span', { class: 'word-dots passage-dots', role: 'img' }, ...p.words.map(() => h('i', {})));
     const heading = (this.heading = h(
       'header',
@@ -243,7 +255,7 @@ export class LevelView {
         this.passageBox!.click();
       }
     });
-    this.panel = h('section', { class: 'story-panel story-panel--passage' }, this.passageBox, h('div', { class: 'passage-foot' }, this.hintButton, this.dots, listen));
+    this.panel = h('section', { class: 'story-panel story-panel--passage' }, this.passageBox, h('div', { class: 'passage-foot' }, this.hintButton, this.dots, this.gold.el, listen));
     // Marked, every hidden word is shown: tracing one of the passage's other words is just a miss.
     this.decoys = new Set(marked ? [] : decoysOf(story.text, p.words.map((w) => w.text)));
     const panel = this.panel;
@@ -309,6 +321,8 @@ export class LevelView {
     // The word list names the word already: its hint starts at the first letter.
     hint.step = hint.step === 0 && this.clue === 'list' ? 2 : hint.step + 1;
     this.s.noteHint();
+    // Each step costs a little gold; with too little to pay, it's free.
+    this.opts.wallet.hint();
     toast(t(hint.step === 1 ? 'hint.passage' : hint.step === 2 ? 'hint.start' : 'hint.path'));
     if (this.guideStep === 3) this.endGuide();
     this.render();
@@ -487,6 +501,7 @@ export class LevelView {
   destroy(): void {
     this.destroyed = true;
     closeDefinition();
+    this.gold.destroy();
     this.narrator?.destroy();
     this.resizeObserver.disconnect();
     this.pieces.destroy();
@@ -621,6 +636,7 @@ export class LevelView {
     // underneath and spreads out into the word's piece of the picture.
     const { word } = result;
     if (this.hint?.word === word.index) this.hint = null;
+    this.reward(this.opts.purse?.word(word.text) ?? [], this.chips[word.index]);
     this.guideFound(result.solved);
     const calm = reducedMotion();
     if (!calm) this.flyTiles(word);
@@ -757,7 +773,20 @@ export class LevelView {
    * The last piece settles and the whole picture comes into focus on the board; then it lifts off
    * onto the desk, with the chapter's scene on the pages under it.
    */
+  /** Gold earned: rising from where it came from, into the counter, with a ping. */
+  private reward(rewards: Reward[], from: Element, delay = 300): void {
+    rewards.forEach((r, i) => {
+      this.earned += r.gold;
+      window.setTimeout(() => {
+        if (this.destroyed) return;
+        floatGold(r.gold, r.kind === 'word' ? from : this.gold.el, r.kind === 'meet' ? t('gold.met', { name: title(r.name ?? '') }) : r.kind === 'chapter' ? t('gold.chapter') : r.kind === 'book' ? t('gold.book') : undefined);
+        this.opts.sfx.coin();
+      }, delay + i * 450);
+    });
+  }
+
   private celebrate(): void {
+    this.reward(this.opts.purse?.finish() ?? [], this.gold.el, 0);
     if (this.guideStep) this.endGuide();
     this.opts.sfx.win();
     buzz('win');
@@ -802,7 +831,9 @@ export class LevelView {
       words: this.s.puzzle.words,
       image: this.pieces.picture,
       nextTitle: this.opts.nextTitle,
-      sealed: this.opts.sealed?.() ?? false,
+      earned: this.earned,
+      goal: this.opts.wallet.goal(),
+      gold: this.opts.wallet.gold,
       onEdition: this.opts.onEdition,
       onNext: () => (this.opts.onNext ?? this.opts.onChapters)(),
       onRestart: () => this.restart(),

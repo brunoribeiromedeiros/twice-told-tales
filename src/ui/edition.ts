@@ -15,8 +15,8 @@ import { loadPicture } from './picture.ts';
 
 export interface EditionOptions {
   book: Book;
-  /** The chapters pieced together so far, in reading order; `sealed` ones were found without a hint. */
-  chapters: { def: LevelDef; sealed: boolean }[];
+  /** The chapters pieced together so far, in reading order. */
+  chapters: { def: LevelDef }[];
   /** How many chapters the book has in all. */
   total: number;
   /** The chapter to piece together next, when the book isn't finished. */
@@ -63,7 +63,7 @@ export function openEdition(o: EditionOptions): void {
   // Each chapter: its heading, its picture (trimmed, fetched as it comes into view), its scene.
   const narrators: (Narrator | null)[] = [];
   const words: HTMLElement[][] = [];
-  const sections = chapters.map(({ def, sealed }, i) => {
+  const sections = chapters.map(({ def }, i) => {
     const dom = buildPassage(passageParts(def.story.text, BOOKS[def.book].names), 'edition-sentence');
     dom.hidden.forEach((mark) => mark.classList.add('is-found'));
     words.push(dom.words);
@@ -78,7 +78,7 @@ export function openEdition(o: EditionOptions): void {
       h(
         'header',
         { class: 'edition-chapter-head' },
-        h('p', { class: 'eyebrow' }, t('desk.chapter', { n: roman(def.chapter) }), sealed ? h('span', { class: 'seal seal--inline', title: t('seal.label') }, svg(ICONS.seal)) : ''),
+        h('p', { class: 'eyebrow' }, t('desk.chapter', { n: roman(def.chapter) })),
         h('h3', {}, def.title),
       ),
       h('figure', { class: 'edition-plate' }, img, h('figcaption', {}, def.story.caption, h('small', {}, def.story.credit))),

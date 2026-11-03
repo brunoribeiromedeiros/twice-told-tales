@@ -2917,63 +2917,6 @@ button {
   }
 }
 
-/* ── The wax seal: a chapter finished without a hint ───────────────────── */
-
-.seal {
-  display: inline-grid;
-  place-items: center;
-  color: #6e1a14;
-  pointer-events: none;
-}
-
-.seal svg {
-  width: 100%;
-  height: 100%;
-  fill: #b8352b;
-  stroke: #6e1a14;
-  stroke-width: 1.4;
-  filter: drop-shadow(0 2px 1px rgb(60 10 5 / 0.35));
-}
-
-/* On the desk: pressed into the drawing's lower corner, a little askew. */
-.sheet--drawing .seal {
-  position: absolute;
-  right: 12px;
-  bottom: 30px;
-  width: 54px;
-  height: 54px;
-  rotate: -14deg;
-  z-index: 3;
-}
-
-.stage.is-complete .sheet--drawing .seal {
-  animation: seal-press 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 1.5s backwards;
-}
-
-@keyframes seal-press {
-  from {
-    opacity: 0;
-    transform: scale(1.8);
-  }
-}
-
-/* On a chapter's print, in its corner. */
-.seal--small {
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 26px;
-  height: 26px;
-  rotate: -12deg;
-}
-
-.seal--inline {
-  width: 18px;
-  height: 18px;
-  margin-left: 6px;
-  vertical-align: -4px;
-}
-
 /* ── The End ───────────────────────────────────────────────────────────── */
 
 .page-end {
@@ -3166,12 +3109,6 @@ button {
   text-overflow: ellipsis;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .stage.is-complete .sheet--drawing .seal {
-    animation: none;
-  }
-}
-
 /* ── The marked passage (the easier help): the words to find outlined from the start ── */
 
 .passage-word.is-target:not(.is-found) {
@@ -3339,4 +3276,330 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   .define-card { animation: none; }
+}
+
+/* ── Gold: earned by playing (src/game/wallet.ts), spent on hints and the reading room ── */
+.coin {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.coin svg {
+  width: 100%;
+  height: 100%;
+}
+
+.gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 5px;
+  border: 2px solid var(--stroke);
+  border-radius: 999px;
+  background: var(--panel);
+  font-weight: 800;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gold.is-hop {
+  animation: gold-hop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes gold-hop {
+  40% { transform: scale(1.14); }
+}
+
+/* The dots keep to the middle of what the bulb, the gold and the listen button leave free. */
+.passage-foot:has(.gold) {
+  padding: 0 92px 0 36px;
+}
+
+.passage-foot .gold {
+  position: absolute;
+  right: 34px;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 1px 8px 1px 3px;
+  font-size: 13px;
+}
+
+.gold-float {
+  position: fixed;
+  z-index: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  translate: -50% 0;
+  color: #9a6a12;
+  font-weight: 900;
+  font-size: 17px;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 var(--panel), 0 -1px 0 var(--panel), 1px 0 0 var(--panel), -1px 0 0 var(--panel);
+  pointer-events: none;
+  animation: gold-rise 1.3s ease-out forwards;
+}
+
+.gold-float small {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+@keyframes gold-rise {
+  from { opacity: 0; transform: translateY(6px) scale(0.8); }
+  15% { opacity: 1; transform: translateY(-6px) scale(1.05); }
+  70% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-46px); }
+}
+
+/* What a hint costs, on the bulb's shoulder. */
+.hint-cost {
+  position: absolute;
+  right: -8px;
+  bottom: -6px;
+  min-width: 18px;
+  padding: 0 3px;
+  border: 1.5px solid var(--stroke);
+  border-radius: 999px;
+  background: #f2c14e;
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 14px;
+}
+
+.desk-gold {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.desk-gold b {
+  color: #9a6a12;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+/* ── The reading room, above the shelf ── */
+.room {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 22px;
+}
+
+.room-frame {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 3px solid var(--stroke);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #efdcb9;
+  box-shadow: 4px 4px 0 var(--stroke);
+  cursor: pointer;
+}
+
+.room-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.room-fire {
+  transform-origin: 190px 158px;
+  animation: room-fire 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes room-fire {
+  from { transform: scale(1, 0.94); }
+  50% { transform: scale(0.97, 1.04) skewX(-2deg); }
+  to { transform: scale(1.02, 0.98) skewX(2deg); }
+}
+
+.room-pendulum {
+  transform-origin: 306px 50px;
+  animation: room-swing 2s ease-in-out infinite alternate;
+}
+
+@keyframes room-swing {
+  from { transform: rotate(-12deg); }
+  to { transform: rotate(12deg); }
+}
+
+.room-spot {
+  cursor: pointer;
+}
+
+.room-spot circle {
+  fill: rgb(255 248 230 / 0.75);
+  stroke: var(--ink-soft);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 2;
+}
+
+.room-spot path {
+  stroke: var(--ink-soft);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.room-spot.is-affordable circle {
+  fill: #ffe08a;
+  stroke: #9a6a12;
+  stroke-dasharray: none;
+  animation: room-spot 1.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.room-spot.is-affordable path {
+  stroke: var(--ink);
+}
+
+@keyframes room-spot {
+  50% { transform: scale(1.25); }
+}
+
+[data-item].is-placed {
+  animation: room-place 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@keyframes room-place {
+  from { opacity: 0; transform: translateY(-14px) scale(0.6); }
+}
+
+.room-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.room-note {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.room-shop {
+  flex: none;
+}
+
+/* ── The shop ── */
+.modal--shop .modal-inner {
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+}
+
+.shop-purse {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.shop-group {
+  margin: 16px 0 8px;
+  font-family: var(--font-display);
+  font-size: 17px;
+}
+
+.shop-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-item {
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 2px solid var(--stroke);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.shop-item.is-owned {
+  background: var(--panel-2);
+}
+
+.shop-pic {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  background: #efdcb9;
+}
+
+.shop-pic svg {
+  width: 52px;
+  height: 52px;
+}
+
+.shop-pic.is-hidden svg {
+  filter: brightness(0);
+  opacity: 0.18;
+}
+
+.shop-text h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+}
+
+.shop-text p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.shop-text .shop-short {
+  color: var(--ink-soft);
+  font-weight: 800;
+}
+
+.shop-buy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-buy:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.shop-owned,
+.shop-later {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-fire, .room-pendulum, .room-spot.is-affordable circle, [data-item].is-placed, .gold.is-hop { animation: none; }
+  .gold-float { animation-duration: 0.8s; }
 }

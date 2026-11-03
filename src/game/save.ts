@@ -15,13 +15,21 @@ export interface LevelProgress {
 
 export interface LevelRecord {
   done: true;
-  unaided?: true;
 }
 
 export interface SaveData {
   version: 1;
-  /** The finished chapters, by id; `unaided` once one has been finished without a hint (its seal). */
+  /** The finished chapters, by id. */
   levels: Record<string, LevelRecord>;
+  /** Gold (see game/wallet.ts), and the reading room's things bought with it (see core/keepsakes.ts). */
+  gold: number;
+  keepsakes: string[];
+  /** Words already paid for in chapters being played for the first time, by chapter id. */
+  earned: Record<string, string[]>;
+  /** Chapters that have paid for being finished: never again, even after starting the book over. */
+  paid: string[];
+  /** The characters met (their names found), each paying once. */
+  met: string[];
   /** The paid shelves the player owns (see SHELVES in core/books.ts). */
   shelves: string[];
   /**
@@ -45,6 +53,11 @@ const KEY = 'pages-and-pieces:v1';
 const defaults = (): SaveData => ({
   version: 1,
   levels: {},
+  gold: 0,
+  keepsakes: [],
+  earned: {},
+  paid: [],
+  met: [],
   shelves: [],
   settings: { sound: true, seenHelp: false, clue: 'passage', accent: 'american' },
 });
@@ -55,14 +68,22 @@ export function loadSave(): SaveData {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return defaults();
-    const data = JSON.parse(raw) as { version?: number; levels?: Record<string, { done?: boolean; unaided?: boolean }>; settings?: Partial<SaveData['settings']>; shelves?: unknown };
+    const data = JSON.parse(raw) as { version?: number; levels?: Record<string, { done?: boolean }>; settings?: Partial<SaveData['settings']>; shelves?: unknown } & Partial<
+      Record<'gold' | 'keepsakes' | 'earned' | 'paid' | 'met', unknown>
+    >;
     if (data.version !== 1) return defaults();
     // Older saves also kept the words found in unfinished chapters: only the finished ones stay.
     const levels: SaveData['levels'] = {};
-    for (const [id, p] of Object.entries(data.levels ?? {})) if (p?.done) levels[id] = p.unaided === true ? { done: true, unaided: true } : { done: true };
+    for (const [id, p] of Object.entries(data.levels ?? {})) if (p?.done) levels[id] = { done: true };
     const { sound, seenHelp, clue, accent, lastBook } = { ...defaults().settings, ...data.settings };
     const shelves = Array.isArray(data.shelves) ? data.shelves.filter((s): s is string => typeof s === 'string') : [];
-    return { version: 1, levels, shelves, settings: { sound, seenHelp, clue: clue === 'list' ? 'list' : 'passage', accent: accent === 'british' ? 'british' : 'american', ...(typeof lastBook === 'string' ? { lastBook } : {}) } };
+    const strings = (v: unknown) => (Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string') : []);
+    const earned: SaveData['earned'] = {};
+    if (data.earned && typeof data.earned === 'object') for (const [id, words] of Object.entries(data.earned)) earned[id] = strings(words);
+    // A save from before gold: its finished chapters count as paid, so they don't pay again.
+    const paid = data.paid === undefined ? Object.keys(levels) : strings(data.paid);
+    const gold = typeof data.gold === 'number' && data.gold >= 0 ? Math.floor(data.gold) : 0;
+    return { version: 1, levels, gold, keepsakes: strings(data.keepsakes), earned, paid, met: strings(data.met), shelves, settings: { sound, seenHelp, clue: clue === 'list' ? 'list' : 'passage', accent: accent === 'british' ? 'british' : 'american', ...(typeof lastBook === 'string' ? { lastBook } : {}) } };
   } catch {
     return defaults();
   }

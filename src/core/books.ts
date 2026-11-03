@@ -45,6 +45,12 @@ export const SHELVES: Record<ShelfId, { title: string; blurb: string }> = {
  */
 export const FEATURED_BOOK = 'a-christmas-carol';
 
+/**
+ * The closed playtest opens every book, paid shelves too, so players see the whole game. Gold never
+ * buys a book (see game/wallet.ts): set this to false for the release, where the shelves are sold.
+ */
+export const ALL_BOOKS_OPEN = true;
+
 /** Scenes of a paid book anyone can play. */
 export const FREE_CHAPTERS = 4;
 

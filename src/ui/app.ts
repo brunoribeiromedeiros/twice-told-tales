@@ -1,6 +1,8 @@
-import { BOOKS, FEATURED_BOOK, FREE_CHAPTERS, SHELVES, type ShelfId } from '../core/books.ts';
+import { ALL_BOOKS_OPEN, BOOKS, FEATURED_BOOK, FREE_CHAPTERS, SHELVES, type ShelfId } from '../core/books.ts';
 import { emptyProgress, loadSave, writeSave, type Clue, type LevelProgress } from '../game/save.ts';
 import { Session } from '../game/session.ts';
+import { Wallet } from '../game/wallet.ts';
+import { goldCounter, Room } from './room.ts';
 import { detectLocale, setLocale, t, type MessageKey } from '../i18n/index.ts';
 import { CATALOG } from '../levels/catalog.ts';
 import { h } from './dom.ts';
@@ -42,6 +44,7 @@ const LINK_MODES: Record<string, Clue | undefined> = { story: 'passage', passage
 export class App {
   private readonly save = loadSave();
   private readonly sfx = new Sfx(this.save.settings.sound);
+  private readonly wallet = new Wallet(this.save, () => this.persist());
   private readonly main: HTMLElement;
   private view: LevelView | Library | Shelf | null = null;
   private route: Route = { screen: 'shelf' };
@@ -201,7 +204,7 @@ export class App {
   /** The paid shelf a book is on, if the player doesn't own it yet. */
   private unowned(book: string): ShelfId | undefined {
     const shelf = BOOKS[book]?.shelf;
-    return shelf && !this.save.shelves.includes(shelf) ? shelf : undefined;
+    return shelf && !ALL_BOOKS_OPEN && !this.save.shelves.includes(shelf) ? shelf : undefined;
   }
 
   /**
@@ -240,8 +243,13 @@ export class App {
       const open = sample ? chapters.slice(0, FREE_CHAPTERS) : chapters;
       return [{ key, book, sample, total: open.length, done: open.filter((i) => this.isDone(i)).length }];
     });
+    const gold = goldCounter(this.wallet);
+    const room = new Room({ wallet: this.wallet, sfx: this.sfx });
     return new Shelf({
       books,
+      gold: gold.el,
+      room: room.el,
+      onDestroy: () => gold.destroy(),
       feature: this.featured(),
       onOpen: (key) => this.go({ screen: 'library', book: key }, 'push'),
       onSettings: () => this.openSettings(),
@@ -280,7 +288,7 @@ export class App {
     const chapters = this.chaptersOf(book);
     const current = this.currentChapter(book);
     return new Library({
-      chapters: chapters.map((i) => ({ def: CATALOG[i].def, state: this.stateOf(i), sealed: !!this.save.levels[CATALOG[i].def.id]?.unaided })),
+      chapters: chapters.map((i) => ({ def: CATALOG[i].def, state: this.stateOf(i) })),
       onEdition: () => this.openEdition(book),
       current: current === undefined ? -1 : chapters.indexOf(current),
       onOpen: (i) => this.go({ screen: 'level', index: chapters[i] }, 'push'),
@@ -306,13 +314,11 @@ export class App {
       this.save.settings.lastBook = entry.def.book;
       this.persist();
     }
+    // A first play pays gold for what's found (see Wallet); asked before the chapter is marked done.
+    const purse = this.wallet.chapter(id, BOOKS[entry.def.book].names, this.chaptersOf(entry.def.book).map((i) => CATALOG[i].def.id));
     const session = new Session(entry.puzzle, progress, () => {
-      if (!progress.done) return;
-      // Every word found just now, with no hint taken: the chapter earns its seal (and keeps it).
-      const unaided = progress.found.length === entry.puzzle.words.length && progress.hints === 0;
-      const kept = this.save.levels[id];
-      if (kept && (kept.unaided || !unaided)) return;
-      this.save.levels[id] = unaided ? { done: true, unaided: true } : { done: true };
+      if (!progress.done || this.save.levels[id]) return;
+      this.save.levels[id] = { done: true };
       this.persist();
     });
     const prev = this.neighbour(index, -1);
@@ -336,7 +342,8 @@ export class App {
         this.save.settings.seenHelp = true;
         this.persist();
       },
-      sealed: () => !!this.save.levels[id]?.unaided,
+      wallet: this.wallet,
+      purse,
       // The book's last chapter ends the book: its desk opens the player's edition of it.
       onEdition: next === undefined ? () => this.openEdition(entry.def.book, true) : undefined,
     });
@@ -350,7 +357,7 @@ export class App {
     const next = this.currentChapter(book);
     openEdition({
       book: BOOKS[book],
-      chapters: chapters.filter((i) => this.isDone(i)).map((i) => ({ def: CATALOG[i].def, sealed: !!this.save.levels[CATALOG[i].def.id]?.unaided })),
+      chapters: chapters.filter((i) => this.isDone(i)).map((i) => ({ def: CATALOG[i].def })),
       total: chapters.length,
       next: next === undefined ? undefined : CATALOG[next].def,
       finale,
@@ -499,8 +506,9 @@ export class App {
       cancel: t('erase.cancel'),
       confirm: t('erase.confirm'),
       onConfirm: () => {
+        // Gold and the room stay when a book is started again; erasing everything empties them too.
         if (book) for (const i of this.chaptersOf(book)) delete this.save.levels[CATALOG[i].def.id];
-        else this.save.levels = {};
+        else Object.assign(this.save, { levels: {}, gold: 0, keepsakes: [], earned: {}, paid: [], met: [] });
         this.persist();
         this.refresh();
       },

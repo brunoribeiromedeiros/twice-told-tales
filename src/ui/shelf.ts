@@ -31,6 +31,10 @@ export interface ShelfOptions {
   feature?: ShelfFeature;
   onOpen(key: string): void;
   onSettings(): void;
+  /** The player's gold, shown in the bar, and their reading room, above the books. */
+  gold?: HTMLElement;
+  room?: HTMLElement;
+  onDestroy?(): void;
 }
 
 /** Each book's cloth, in shelf order. */
@@ -46,7 +50,7 @@ export class Shelf {
 
   constructor(opts: ShelfOptions) {
     // The game's name once, in the bar; the shelf itself is the screen's title.
-    const bar = screenBar(null, wordmark(t('game.name')), barButton(t('top.settings'), ICONS.settings, () => opts.onSettings()));
+    const bar = screenBar(opts.gold ?? null, wordmark(t('game.name')), barButton(t('top.settings'), ICONS.settings, () => opts.onSettings()));
     const head = h('header', { class: 'shelf-head' }, h('h1', { class: 'visually-hidden' }, t('shelf.title')), h('p', { class: 'shelf-intro' }, t('shelf.intro')));
     // The free books first, then each paid shelf (its first chapters free), then the kids’ edition.
     const groups = [
@@ -67,8 +71,11 @@ export class Shelf {
       ),
     );
     const feature = opts.feature ? this.feature(opts.feature) : '';
-    this.el = h('section', { class: 'library shelf-view', 'aria-label': t('shelf.label') }, bar, h('div', { class: 'library-inner' }, head, feature, ...sections));
+    this.onDestroy = opts.onDestroy;
+    this.el = h('section', { class: 'library shelf-view', 'aria-label': t('shelf.label') }, bar, h('div', { class: 'library-inner' }, head, ...(opts.feature?.fresh ? [feature, opts.room ?? ''] : [opts.room ?? '', feature]), ...sections));
   }
+
+  private readonly onDestroy?: () => void;
 
   /**
    * Where to begin: for a new player, one book chosen for them (start here), so the first tap is
@@ -122,5 +129,7 @@ export class Shelf {
     );
   }
 
-  destroy(): void {}
+  destroy(): void {
+    this.onDestroy?.();
+  }
 }
