@@ -1,4 +1,4 @@
-import { FREE_CHAPTERS, SHELVES, type Book, type ShelfId } from '../core/books.ts';
+import { SHELVES, type Book, type ShelfId } from '../core/books.ts';
 import { t, tn } from '../i18n/index.ts';
 import { barButton, screenBar, wordmark } from './bar.ts';
 import { roman } from './desk.ts';
@@ -11,8 +11,6 @@ export interface ShelfBook {
   /** Chapters finished, out of `total`. */
   done: number;
   total: number;
-  /** On a paid shelf the player doesn't own: only its free chapters count. */
-  sample: boolean;
 }
 
 /** The book put first, above the shelves, with a button straight into the chapter to read next. */
@@ -22,6 +20,8 @@ export interface ShelfFeature {
   /** A new player's first book (start here), rather than the one they were reading (continue). */
   fresh: boolean;
   scenes: number;
+  /** Chapters finished so far. */
+  done: number;
   next: { chapter: number; title: string };
   onGo(): void;
 }
@@ -31,11 +31,10 @@ export interface ShelfOptions {
   feature?: ShelfFeature;
   onOpen(key: string): void;
   onSettings(): void;
-  /** The player's gold, shown in the bar, and their reading room, above the books. */
-  gold?: HTMLElement;
-  room?: HTMLElement;
-  onDestroy?(): void;
 }
+
+/** Where the game's code lives. */
+const REPO = 'https://github.com/Kyando/twice-told-tales';
 
 /** Each book's cloth, in shelf order. */
 const CLOTHS = ['#6f2f2a', '#2f4f5c', '#5a6b2f', '#4a3a68', '#7a5a22'];
@@ -49,15 +48,25 @@ export class Shelf {
   readonly el: HTMLElement;
 
   constructor(opts: ShelfOptions) {
-    // The game's name once, in the bar; the shelf itself is the screen's title.
-    const bar = screenBar(opts.gold ?? null, wordmark(t('game.name')), barButton(t('top.settings'), ICONS.settings, () => opts.onSettings()));
-    const head = h('header', { class: 'shelf-head' }, h('h1', { class: 'visually-hidden' }, t('shelf.title')), h('p', { class: 'shelf-intro' }, t('shelf.intro')));
+    // The game's name, large, as a title page; the bar's small one shows once it has scrolled away.
+    const bar = screenBar(null, wordmark(t('game.name')), barButton(t('top.settings'), ICONS.settings, () => opts.onSettings()));
+    bar.classList.add('shelf-bar');
+    const chapters = opts.books.reduce((n, b) => n + b.total, 0);
+    const head = h(
+      'header',
+      { class: 'shelf-head' },
+      h('p', { class: 'shelf-kicker' }, t('shelf.kicker')),
+      h('h1', { class: 'shelf-title' }, t('game.name')),
+      h('p', { class: 'shelf-rule', 'aria-hidden': 'true' }, h('span', {}, '❦')),
+      h('p', { class: 'shelf-intro' }, t('shelf.intro')),
+      h('p', { class: 'shelf-stats' }, t('shelf.stats', { books: opts.books.length, chapters })),
+    );
     // The free books first, then each paid shelf (its first chapters free), then the kids’ edition.
     const groups = [
-      { name: t('shelf.free'), note: '', books: opts.books.filter((b) => !b.book.kids && !b.book.shelf) },
+      { name: t('shelf.free'), note: t('shelf.freeNote'), books: opts.books.filter((b) => !b.book.kids && !b.book.shelf) },
       ...(Object.keys(SHELVES) as ShelfId[]).map((id) => ({
         name: SHELVES[id].title,
-        note: opts.books.some((b) => b.book.shelf === id && b.sample) ? t('shelf.sample', { count: FREE_CHAPTERS }) : '',
+        note: SHELVES[id].blurb,
         books: opts.books.filter((b) => b.book.shelf === id),
       })),
       { name: t('shelf.kids'), note: t('shelf.kidsNote'), books: opts.books.filter((b) => b.book.kids) },
@@ -66,16 +75,23 @@ export class Shelf {
       h(
         'section',
         { class: 'volume' },
-        h('h2', { class: 'volume-title' }, g.name, g.note ? h('small', {}, g.note) : ''),
+        h('h2', { class: 'volume-title' }, g.name),
+        g.note ? h('p', { class: 'volume-note' }, g.note) : '',
         h('ol', { class: 'bookcase' }, ...g.books.map((b) => h('li', {}, this.book(b, opts.books.indexOf(b), opts)))),
       ),
     );
     const feature = opts.feature ? this.feature(opts.feature) : '';
-    this.onDestroy = opts.onDestroy;
-    this.el = h('section', { class: 'library shelf-view', 'aria-label': t('shelf.label') }, bar, h('div', { class: 'library-inner' }, head, ...(opts.feature?.fresh ? [feature, opts.room ?? ''] : [opts.room ?? '', feature]), ...sections));
+    const colophon = h(
+      'footer',
+      { class: 'colophon' },
+      h('span', { class: 'colophon-mark', 'aria-hidden': 'true' }, '✦'),
+      h('p', {}, t('shelf.colophon')),
+      h('p', {}, h('a', { href: REPO, target: '_blank', rel: 'noopener' }, t('shelf.source'))),
+    );
+    this.el = h('section', { class: 'library shelf-view', 'aria-label': t('shelf.label') }, bar, h('div', { class: 'library-inner' }, head, feature, ...sections, colophon));
+    // The bar's small title fades in once the large one has scrolled under it.
+    this.el.addEventListener('scroll', () => bar.classList.toggle('is-scrolled', this.el.scrollTop > head.offsetHeight - 40), { passive: true });
   }
-
-  private readonly onDestroy?: () => void;
 
   /**
    * Where to begin: for a new player, one book chosen for them (start here), so the first tap is
@@ -94,14 +110,22 @@ export class Shelf {
         h('h2', {}, f.book.title),
         h('p', { class: 'feature-by' }, `${f.book.author} · ${f.book.year}`),
         h('p', { class: 'feature-blurb' }, f.fresh ? `${f.book.blurb} ${t('shelf.featuredNote', { count: f.scenes })}` : t('shelf.nextUp', { n: roman(f.next.chapter), title: f.next.title })),
+        f.fresh
+          ? ''
+          : h(
+              'p',
+              { class: 'feature-progress', style: `--read: ${f.done / f.scenes}` },
+              h('span', { class: 'book-progress', 'aria-hidden': 'true' }, h('span', {})),
+              tn('shelf.progress', f.scenes, { done: f.done }),
+            ),
         go,
       ),
     );
   }
 
-  private book({ key, book, done, total, sample }: ShelfBook, i: number, opts: ShelfOptions): HTMLElement {
+  private book({ key, book, done, total }: ShelfBook, i: number, opts: ShelfOptions): HTMLElement {
     const status =
-      done === 0 ? (sample ? t('shelf.sampleStatus', { count: total }) : t('shelf.new')) : done === total && !sample ? t('shelf.finished') : tn('shelf.progress', total, { done });
+      done === 0 ? t('shelf.new') : done === total ? t('shelf.finished') : tn('shelf.progress', total, { done });
     return h(
       'button',
       {
@@ -129,7 +153,5 @@ export class Shelf {
     );
   }
 
-  destroy(): void {
-    this.onDestroy?.();
-  }
+  destroy(): void {}
 }

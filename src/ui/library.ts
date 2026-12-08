@@ -1,4 +1,4 @@
-import { BOOKS, SHELVES, type ShelfId } from '../core/books.ts';
+import { BOOKS } from '../core/books.ts';
 import type { LevelDef } from '../core/types.ts';
 import { t } from '../i18n/index.ts';
 import { roman } from './desk.ts';
@@ -8,8 +8,8 @@ import { barButton, screenBar } from './bar.ts';
 import { toast } from './overlay.ts';
 import { commonsThumb, loadPicture } from './picture.ts';
 
-/** Finished, playable now, not reached yet, or part of a paid shelf the player doesn't own. */
-export type ChapterState = 'done' | 'open' | 'locked' | 'sealed';
+/** Finished, playable now, or not reached yet. */
+export type ChapterState = 'done' | 'open' | 'locked';
 
 export interface LibraryOptions {
   chapters: { def: LevelDef; state: ChapterState }[];
@@ -22,9 +22,6 @@ export interface LibraryOptions {
   onBack(): void;
   /** The book's menu: sound, how to play, starting the book again. */
   onSettings(): void;
-  /** The paid shelf the book is on, when the player doesn't own it: its chapters stop after the free ones. */
-  shelf?: ShelfId;
-  onUnlock(shelf: ShelfId): void;
 }
 
 /** Each print lies a little askew, like pictures dropped on a table. */
@@ -60,12 +57,7 @@ export class Library {
     const first = chapters[0]?.def;
     const book = first ? BOOKS[first.book] : null;
     const started = chapters.some((c) => c.state === 'done');
-    const shelf = opts.shelf;
-    const finished = !shelf && chapters.every((c) => c.state === 'done');
-    const unlock = (primary: boolean) =>
-      shelf
-        ? h('button', { type: 'button', class: `btn${primary ? ' btn--primary' : ''} library-unlock`, onclick: () => opts.onUnlock(shelf) }, svg(ICONS.lock), t('library.unlock', { shelf: SHELVES[shelf].title }))
-        : '';
+    const finished = chapters.every((c) => c.state === 'done');
     const next = chapters[current];
 
     const head = h(
@@ -80,9 +72,7 @@ export class Library {
             h('span', { class: 'library-continue-text' }, h('small', {}, t(started ? 'library.continue' : 'library.begin')), next.def.title),
             svg(ICONS.next),
           )
-        : shelf
-          ? unlock(true)
-          : h('p', { class: 'library-end' }, t('library.finished')),
+        : h('p', { class: 'library-end' }, t('library.finished')),
       // The chapters pieced together so far, as a book to read through (with its pictures and voice).
       started
         ? h('button', { type: 'button', class: `btn${finished ? ' btn--primary' : ''} library-edition`, onclick: () => opts.onEdition() }, svg(ICONS.book), t('edition.open'))
@@ -102,10 +92,7 @@ export class Library {
     });
 
     const bar = screenBar(barButton(t('top.shelf'), ICONS.prev, () => opts.onBack()), null, barButton(t('top.settings'), ICONS.settings, () => opts.onSettings()));
-    // A free sample ends on where the story goes on, and the way there.
-    const more =
-      shelf && next ? h('aside', { class: 'library-more' }, h('p', {}, t('library.continues', { shelf: SHELVES[shelf].title })), unlock(false)) : '';
-    this.el = h('section', { class: 'library', 'aria-label': t('library.label') }, bar, h('div', { class: 'library-inner' }, head, ...shelves.filter((s) => s !== null), more));
+    this.el = h('section', { class: 'library', 'aria-label': t('library.label') }, bar, h('div', { class: 'library-inner' }, head, ...shelves.filter((s) => s !== null)));
   }
 
   private print(def: LevelDef, state: ChapterState, i: number, isCurrent: boolean, opts: LibraryOptions): HTMLElement {
@@ -118,9 +105,8 @@ export class Library {
     } else {
       pic.append(h('span', { class: 'print-numeral', 'aria-hidden': 'true' }, roman(def.chapter)));
     }
-    const closed = state === 'locked' || state === 'sealed';
+    const closed = state === 'locked';
     const classes = ['print', `is-${state}`, closed && 'is-locked', isCurrent && 'is-current'].filter(Boolean).join(' ');
-    const shelf = opts.shelf ? SHELVES[opts.shelf].title : '';
     return h(
       'button',
       {
@@ -129,14 +115,10 @@ export class Library {
         style: `--tilt: ${TILTS[i % TILTS.length]}deg`,
         'aria-disabled': closed ? 'true' : undefined,
         'aria-label':
-          state === 'sealed' ? t('library.sealed', { chapter: number, shelf }) : state === 'locked' ? t('library.locked', { chapter: number }) : `${number}: ${def.title}`,
+          closed ? t('library.locked', { chapter: number }) : `${number}: ${def.title}`,
         onclick: (e: Event) => {
           if (!closed) {
             opts.onOpen(i);
-            return;
-          }
-          if (state === 'sealed' && opts.shelf) {
-            opts.onUnlock(opts.shelf);
             return;
           }
           // Not reached yet: a little shake, and what to read first.

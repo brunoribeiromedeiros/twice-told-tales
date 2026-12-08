@@ -138,18 +138,6 @@ export class Sfx {
   }
 
 
-  /** Gold: two bright pings, the second higher, like a coin landing on a pile. */
-  coin(delay = 0): void {
-    this.tone(1568, 0.09, 'square', 0.025, delay);
-    this.tone(2093, 0.22, 'triangle', 0.06, delay + 0.06);
-  }
-
-  /** Something bought and set down in the room: a soft thud and a chime. */
-  place(): void {
-    this.rustle(0.18, 700, 0.14, 0, 'lowpass');
-    [784, 988, 1319].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.06, 0.08 + i * 0.07));
-  }
-
   nope(): void {
     this.tone(210, 0.16, 'square', 0.035, 0, 150);
   }

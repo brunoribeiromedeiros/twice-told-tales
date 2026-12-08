@@ -1,8 +1,6 @@
-import { ALL_BOOKS_OPEN, BOOKS, FEATURED_BOOK, FREE_CHAPTERS, SHELVES, type ShelfId } from '../core/books.ts';
+import { BOOKS, FEATURED_BOOK } from '../core/books.ts';
 import { emptyProgress, loadSave, writeSave, type Clue, type LevelProgress } from '../game/save.ts';
 import { Session } from '../game/session.ts';
-import { Wallet } from '../game/wallet.ts';
-import { goldCounter, Room } from './room.ts';
 import { detectLocale, setLocale, t, type MessageKey } from '../i18n/index.ts';
 import { CATALOG } from '../levels/catalog.ts';
 import { h } from './dom.ts';
@@ -44,7 +42,6 @@ const LINK_MODES: Record<string, Clue | undefined> = { story: 'passage', passage
 export class App {
   private readonly save = loadSave();
   private readonly sfx = new Sfx(this.save.settings.sound);
-  private readonly wallet = new Wallet(this.save, () => this.persist());
   private readonly main: HTMLElement;
   private view: LevelView | Library | Shelf | null = null;
   private route: Route = { screen: 'shelf' };
@@ -201,21 +198,12 @@ export class App {
     return !!this.save.levels[CATALOG[index].def.id]?.done;
   }
 
-  /** The paid shelf a book is on, if the player doesn't own it yet. */
-  private unowned(book: string): ShelfId | undefined {
-    const shelf = BOOKS[book]?.shelf;
-    return shelf && !ALL_BOOKS_OPEN && !this.save.shelves.includes(shelf) ? shelf : undefined;
-  }
-
   /**
    * Each book's chapters open in order: the first, any finished, and the one after a finished
-   * chapter. Names are only hidden once the story has introduced them, so it reads in order. A
-   * paid book the player doesn't own stops after its free chapters.
+   * chapter. Names are only hidden once the story has introduced them, so it reads in order.
    */
   private stateOf(index: number): ChapterState {
     if (this.isDone(index)) return 'done';
-    const book = CATALOG[index].def.book;
-    if (this.unowned(book) && this.chaptersOf(book).indexOf(index) >= FREE_CHAPTERS) return 'sealed';
     const prev = this.neighbour(index, -1);
     if (prev === undefined || this.isDone(prev)) return 'open';
     return 'locked';
@@ -238,18 +226,10 @@ export class App {
     const books = Object.entries(BOOKS).flatMap(([key, book]) => {
       const chapters = this.chaptersOf(key);
       if (!chapters.length) return [];
-      // A paid book not owned yet counts only its free chapters.
-      const sample = !!this.unowned(key);
-      const open = sample ? chapters.slice(0, FREE_CHAPTERS) : chapters;
-      return [{ key, book, sample, total: open.length, done: open.filter((i) => this.isDone(i)).length }];
+      return [{ key, book, total: chapters.length, done: chapters.filter((i) => this.isDone(i)).length }];
     });
-    const gold = goldCounter(this.wallet);
-    const room = new Room({ wallet: this.wallet, sfx: this.sfx });
     return new Shelf({
       books,
-      gold: gold.el,
-      room: room.el,
-      onDestroy: () => gold.destroy(),
       feature: this.featured(),
       onOpen: (key) => this.go({ screen: 'library', book: key }, 'push'),
       onSettings: () => this.openSettings(),
@@ -273,6 +253,7 @@ export class App {
       book: BOOKS[key],
       fresh,
       scenes: chapters.length,
+      done: chapters.filter((i) => this.isDone(i)).length,
       next: { chapter: def.chapter, title: def.title },
       onGo: () => {
         // The book's chapters go under the chapter, so stepping back leads there, then to the shelf.
@@ -294,8 +275,6 @@ export class App {
       onOpen: (i) => this.go({ screen: 'level', index: chapters[i] }, 'push'),
       onBack: () => this.up(),
       onSettings: () => this.openSettings(book),
-      shelf: this.unowned(book),
-      onUnlock: (shelf) => this.openUnlock(shelf),
     });
   }
 
@@ -314,8 +293,6 @@ export class App {
       this.save.settings.lastBook = entry.def.book;
       this.persist();
     }
-    // A first play pays gold for what's found (see Wallet); asked before the chapter is marked done.
-    const purse = this.wallet.chapter(id, BOOKS[entry.def.book].names, this.chaptersOf(entry.def.book).map((i) => CATALOG[i].def.id));
     const session = new Session(entry.puzzle, progress, () => {
       if (!progress.done || this.save.levels[id]) return;
       this.save.levels[id] = { done: true };
@@ -342,8 +319,6 @@ export class App {
         this.save.settings.seenHelp = true;
         this.persist();
       },
-      wallet: this.wallet,
-      purse,
       // The book's last chapter ends the book: its desk opens the player's edition of it.
       onEdition: next === undefined ? () => this.openEdition(entry.def.book, true) : undefined,
     });
@@ -362,17 +337,6 @@ export class App {
       next: next === undefined ? undefined : CATALOG[next].def,
       finale,
       accent: this.save.settings.accent,
-    });
-  }
-
-  /** What a paid shelf holds. Buying comes with the store releases; until then, this says so. */
-  private openUnlock(shelf: ShelfId): void {
-    const { title, blurb } = SHELVES[shelf];
-    const modal = openModal({
-      title,
-      className: 'modal--unlock',
-      body: h('div', { class: 'unlock' }, h('p', {}, t('unlock.body', { blurb })), h('p', { class: 'unlock-soon' }, t('unlock.soon'))),
-      actions: [h('button', { type: 'button', class: 'btn btn--primary', onclick: () => modal.close() }, t('unlock.ok'))],
     });
   }
 
@@ -506,9 +470,8 @@ export class App {
       cancel: t('erase.cancel'),
       confirm: t('erase.confirm'),
       onConfirm: () => {
-        // Gold and the room stay when a book is started again; erasing everything empties them too.
         if (book) for (const i of this.chaptersOf(book)) delete this.save.levels[CATALOG[i].def.id];
-        else Object.assign(this.save, { levels: {}, gold: 0, keepsakes: [], earned: {}, paid: [], met: [] });
+        else this.save.levels = {};
         this.persist();
         this.refresh();
       },

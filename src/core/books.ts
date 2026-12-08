@@ -24,14 +24,11 @@ export interface Book {
   names: string[];
   /** The book's parts, by the chapter each begins with. */
   volumes?: { from: number; name: string; title: string }[];
-  /**
-   * The paid shelf the book belongs to; a book without one is free. A paid book's first
-   * FREE_CHAPTERS scenes are free too, so the player meets the story before deciding.
-   */
+  /** The shelf the book stands on, with books like it; a book without one is among the classics. */
   shelf?: ShelfId;
 }
 
-/** Books sold together, as one purchase each. */
+/** Shelves of books that belong together. */
 export type ShelfId = 'austen' | 'heroines';
 
 export const SHELVES: Record<ShelfId, { title: string; blurb: string }> = {
@@ -40,19 +37,10 @@ export const SHELVES: Record<ShelfId, { title: string; blurb: string }> = {
 };
 
 /**
- * The book a new player is shown first, with a button straight into its first chapter: short,
- * complete and free. A Christmas Carol for the end of the year; change it with the season.
+ * The book a new player is shown first, with a button straight into its first chapter: short
+ * and complete. A Christmas Carol for the end of the year; change it with the season.
  */
 export const FEATURED_BOOK = 'a-christmas-carol';
-
-/**
- * The closed playtest opens every book, paid shelves too, so players see the whole game. Gold never
- * buys a book (see game/wallet.ts): set this to false for the release, where the shelves are sold.
- */
-export const ALL_BOOKS_OPEN = true;
-
-/** Scenes of a paid book anyone can play. */
-export const FREE_CHAPTERS = 4;
 
 export const BOOKS: Record<string, Book> = {
   'pride-and-prejudice': {

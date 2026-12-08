@@ -1,7 +1,6 @@
 import { BOOKS } from '../core/books.ts';
 import type { Word } from '../core/puzzle.ts';
 import type { LevelDef } from '../core/types.ts';
-import type { Keepsake } from '../core/keepsakes.ts';
 import { t } from '../i18n/index.ts';
 import { h, reducedMotion, svg } from './dom.ts';
 import { ICONS } from './icons.ts';
@@ -13,10 +12,6 @@ export interface DeskOptions {
   image: string;
   /** The next chapter's title; absent on the last one. */
   nextTitle?: string;
-  /** Gold earned in the chapter just played (none when it was played before), the player's gold now, and what they're saving for. */
-  earned?: number;
-  gold?: number;
-  goal?: Keepsake;
   /** On the book's last chapter: The End, and the way into the player's edition of the book. */
   onEdition?(): void;
   onNext(): void;
@@ -86,17 +81,6 @@ export class Desk {
 
     this.pile = h('div', { class: 'pile', role: 'button', tabindex: '0', 'aria-label': t('desk.turn') });
     this.hint = h('p', { class: 'desk-hint' }, t('desk.hint'));
-    // What the chapter earned, and what that gold is getting closer to.
-    const goal = opts.goal;
-    const short = goal ? goal.price - (opts.gold ?? 0) : 0;
-    const purse = opts.earned
-      ? h(
-          'p',
-          { class: 'desk-gold' },
-          h('b', {}, t('desk.earned', { gold: opts.earned })),
-          goal ? h('span', {}, short > 0 ? t('desk.saving', { name: goal.name, gold: short }) : t('desk.canBuy', { name: goal.name })) : '',
-        )
-      : '';
     const end = opts.onEdition;
     const next = h(
       'button',
@@ -110,7 +94,6 @@ export class Desk {
     this.foot = h(
       'footer',
       { class: 'desk-foot' },
-      purse,
       this.hint,
       h(
         'nav',
