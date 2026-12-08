@@ -46,7 +46,7 @@ function readOptions(): Options {
   return { lang, size, view };
 }
 
-const URL_TEXT = 'kyando.github.io/twice-told-tales/kids.html';
+const URL_TEXT = 'brunoribeiromedeiros.github.io/twice-told-tales/kids.html';
 
 // ── building blocks ───────────────────────────────────────────────────────
 

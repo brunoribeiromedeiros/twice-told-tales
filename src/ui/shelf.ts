@@ -34,7 +34,7 @@ export interface ShelfOptions {
 }
 
 /** Where the game's code lives. */
-const REPO = 'https://github.com/Kyando/twice-told-tales';
+const REPO = 'https://github.com/brunoribeiromedeiros/twice-told-tales';
 
 /** Each book's cloth, in shelf order. */
 const CLOTHS = ['#6f2f2a', '#2f4f5c', '#5a6b2f', '#4a3a68', '#7a5a22'];

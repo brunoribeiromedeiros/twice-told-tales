@@ -12,7 +12,7 @@ import { h } from '../ui/dom.ts';
 import { loadPicture } from '../ui/picture.ts';
 
 export const GAME = 'Twice Told Tales';
-export const URL_TEXT = 'kyando.github.io/twice-told-tales';
+export const URL_TEXT = 'brunoribeiromedeiros.github.io/twice-told-tales';
 
 export type ListPlace = 'above' | 'foot' | 'back';
 

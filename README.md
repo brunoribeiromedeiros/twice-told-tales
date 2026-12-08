@@ -4,7 +4,7 @@
 
 Read a short scene from *A Christmas Carol*, *Pride and Prejudice* or *Jane Eyre*, then find its key words hidden in a grid of letter tiles. Each word you trace uncovers a piece of the chapter's original illustration underneath, until the whole picture lifts off the board.
 
-**[▶ Play it in your browser](https://kyando.github.io/twice-told-tales/)**: no sign-up, it works on a phone.
+**[▶ Play it in your browser](https://brunoribeiromedeiros.github.io/twice-told-tales/)**: no sign-up, it works on a phone.
 
 ![The shelf: the game's first screen, with the book to start with and the books on their shelves](docs/media/shelf.jpg)
 
@@ -66,7 +66,7 @@ A link can set the game up, e.g. for playtests. The choice is kept as if made in
 | `?mode=words` | the word list is the clue |
 | `?voice=american` / `?voice=british` | the narrator |
 
-They combine: `https://kyando.github.io/twice-told-tales/?mode=words&voice=british`.
+They combine: `https://brunoribeiromedeiros.github.io/twice-told-tales/?mode=words&voice=british`.
 
 ### Dictionary
 
