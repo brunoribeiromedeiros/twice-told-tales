@@ -1,29 +1,49 @@
 # Twice Told Tales
 
-A word puzzle that retells classic books, one illustrated chapter at a time.
+**A word puzzle that retells classic books, one illustrated chapter at a time.**
 
-Each chapter is a scene from the book. Its key words are listed above the grid, and every letter in the grid belongs to exactly one of them. Words never go diagonal or cross, but they can bend into L, Z or square shapes, like Tetris pieces. Each word you find uncovers its piece of the chapter's original illustration. Find them all and the finished drawing lifts off the board onto a desk, beside the pages of the scene with every word in place.
+Read a short scene from *A Christmas Carol*, *Pride and Prejudice* or *Jane Eyre*, then find its key words hidden in a grid of letter tiles. Each word you trace uncovers a piece of the chapter's original illustration underneath, until the whole picture lifts off the board.
 
-The game opens on the shelf: the books standing side by side, each showing how far it has been read. The free books come first, then the paid shelves (Austen’s Shelf, The Heroines). Alice and the Three Little Pigs make a kids’ edition, a preview that isn’t in the first release: `npm run dev` shows it on a shelf of its own, and so does a build made with `VITE_KIDS_EDITION=true`; other builds leave its chapters and pictures out (`src/levels/catalog.ts`). A paid book’s first four scenes are free (`FREE_CHAPTERS` in `src/core/books.ts`); after them its chapters stay sealed, with a way to unlock the shelf. Buying is not built yet: the unlock dialog says purchases come with the store releases, and owned shelves are kept in the save (`shelves`). A book opens on its library: its chapters as prints on a table, volume by volume. Finished chapters show their illustration, the next one waits as a blank sheet, and the rest stay face down until the story reaches them. Each book is read in its own order; finishing a chapter of one never opens another's.
+**[▶ Play it in your browser](https://kyando.github.io/twice-told-tales/)**: no sign-up, it works on a phone.
 
-It is also a phone app, the same game wrapped with Capacitor: see [docs/app.md](docs/app.md) for building it and publishing it. Even on the web it behaves like an app rather than a web page:
+![The shelf: the game's first screen, with the book to start with and the books on their shelves](docs/media/shelf.jpg)
 
-- **No site header.** Each screen has its own bar, clear of the phone's notch. In a chapter, it holds the way back to the chapters, the chapter between its arrows with one dot per word, and a ⋯ menu (start over, with a confirmation; sound; how to play). The shelf and the chapter list have a settings sheet: sound, how to play, the credits, and starting a book (or everything) again.
-- **The back button works like an app's.** Every step deeper (shelf → chapters → chapter) is a history entry, and so is every open dialog. Back (a phone's button, or the browser's) closes the dialog, then steps out one screen at a time, and only leaves from the shelf. A reload keeps the screen.
-- **Offline-ready type.** The fonts ship with the game (`src/fonts.ts`, from Fontsource) instead of loading from Google.
-- **Touch, not mouse.** No double-tap zoom, no text selection or system menu on a long press (except reading text), hover effects only where there is a mouse, and a press effect on every button.
-- **Sharing** opens the phone's share sheet with the chapter's picture attached, where the device allows it.
+## How it plays
 
-The shelf holds:
+1. **Read the scene.** A few lines retell the chapter in plain modern English, keeping the book's best-known lines. Some of its words are hidden in the grid below, unmarked, so reading closely is part of the puzzle. It can be read aloud too, word by word.
+2. **Trace the words.** Every letter belongs to exactly one word. Words never cross or run diagonally, but they bend into L, Z and square shapes, like Tetris pieces. Stuck? The bulb points to a word, then its first letter, then its whole path.
+3. **Uncover the picture.** Each word found clears its piece of the board and shows that part of the illustration. When the last one falls into place, the finished plate lands on a desk beside the scene, and the next chapter opens.
 
-- **Pride and Prejudice** (Jane Austen, 1813): 41 chapters covering the whole story, with Hugh Thomson's 1894 illustrations and, where he left a scene undrawn, C. E. Brock's from 1895. The passages retell each scene in plain modern English and keep Austen's best-known lines.
-- **Alice's Adventures in Wonderland** (Lewis Carroll, 1865): the whole story in 20 scenes, with John Tenniel's drawings as he coloured them for *The Nursery "Alice"* (1890), Carroll's own telling for small children, and one of his black-and-white originals.
-- **A Christmas Carol** (Charles Dickens, 1843), free: the whole story in 16 scenes, with Arthur Rackham’s 1915 colour plates and drawings.
-- **Austen’s Shelf** (paid; each book’s first four scenes free): **Persuasion**, the whole story in 17 scenes, with C. E. Brock’s coloured plates and Hugh Thomson’s drawings; **Emma** in 24 scenes, with Thomson’s 1896 drawings and Brock’s colour plates; **Sense and Sensibility** in 25 scenes, with Thomson’s 1896 drawings.
-- **The Heroines** (paid; each book’s first four scenes free): **Jane Eyre** in 15 scenes, with F. H. Townsend’s 1897 drawings and a watercolour by Frederick Walker; **Little Women** in 30 scenes, both parts (with *Good Wives*), with Frank T. Merrill’s 1880 drawings.
-- **The Three Little Pigs** (L. Leslie Brooke, 1904), for young readers (6+): the whole tale in five short scenes to read aloud, with Brooke's colour plates. Its boards are small (4 × 5 and 5 × 6), and its words run straight or bend only once, reading forwards wherever they can. The telling is a kind one: the wolf eats nobody, and runs off for good.
+![A chapter part-way through: three words found in the passage, their pieces of the illustration showing on the board](docs/media/chapter.jpg)
 
-## Playing
+| The shelf | A chapter | Chapter done | A book's chapters |
+|---|---|---|---|
+| ![](docs/media/shelf-mobile.jpg) | ![](docs/media/chapter-mobile.jpg) | ![](docs/media/desk-mobile.jpg) | ![](docs/media/chapters-mobile.jpg) |
+
+Finished chapters collect into **your edition** of the book: the scenes and their pictures, to read through from the start. Press and hold any word to see **what it means**, as on a Kindle. Nothing is scored or timed: no stars, no lives, no currency. The game is about reading the story again.
+
+## The books
+
+Seven books, 168 chapters, every text and picture in the public domain:
+
+- **A Christmas Carol** (Charles Dickens, 1843): 16 scenes, with Arthur Rackham's 1915 colour plates and drawings.
+- **Pride and Prejudice** (Jane Austen, 1813): 41 chapters, with Hugh Thomson's 1894 illustrations and C. E. Brock's from 1895.
+- **Austen's Shelf**: **Persuasion** (17 scenes; Brock and Thomson), **Emma** (24; Thomson and Brock) and **Sense and Sensibility** (25; Thomson).
+- **The Heroines**: **Jane Eyre** (15 scenes; F. H. Townsend, 1897) and **Little Women** (30 scenes, with *Good Wives*; Frank T. Merrill, 1880).
+
+A kids' edition, *Alice's Adventures in Wonderland* (Tenniel's coloured *Nursery "Alice"*) and *The Three Little Pigs* (L. Leslie Brooke, for ages 6+, with small boards and words that bend once at most), is a preview: `npm run dev` shows it, and so does a build made with `VITE_KIDS_EDITION=true` (`src/levels/catalog.ts`).
+
+## Under the hood
+
+- **A puzzle generator with one answer.** Each chapter is written as a passage with its `{WORDS}` marked. The generator lays them out at random and keeps only boards where every word can be traced in exactly one place, preferring the bendiest. Young readers' books get straighter words that read forwards (`src/core/generate.ts`, `npm run levels:generate`).
+- **The picture as the reward.** Each word's cells cut its own piece of the plate. Old page scans are cropped and whitened in the browser, and coloured plates keep their colours (`src/ui/picture.ts`).
+- **Read aloud.** Every scene is recorded with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open text-to-speech model, in an American and a British voice. Word timings let the passage light up as it's read ([docs/narration.md](docs/narration.md)).
+- **A dictionary built from WordNet**, with hand-written notes where a modern sense would mislead (Austen's *engaged*, the Carol's *spirits*).
+- **It behaves like an app.** Each screen has its own bar, the back button steps out one screen at a time, page turns between screens, haptics, sound made with the Web Audio API, and type that ships with the game. It also builds as an Android and iOS app with Capacitor ([docs/app.md](docs/app.md)).
+- **A paper edition.** The same chapters print as A5 book spreads or loose A4 sheets (`book.html`, `print.html`).
+- **No framework.** TypeScript, Vite and plain DOM, with Vitest checking every chapter (each word fits, each board has a single answer, names appear in the story before they're hidden).
+
+## Running it
 
 ```bash
 npm install
@@ -33,6 +53,7 @@ npm run dev
 - `npm test`: core tests, plus validation of every chapter
 - `npm run build`: production build in `dist/`
 - `npm run deploy`: build and publish `dist/` to the `gh-pages` branch
+- `node scripts/capture-media.ts`: the README's screenshots, from a running `npm run preview -- --port 5183`
 - `npm run app:sync`: build and copy the game into the Android and iOS projects ([docs/app.md](docs/app.md))
 
 The build ships only the pictures the game shows (`scripts/prune-art.ts`).

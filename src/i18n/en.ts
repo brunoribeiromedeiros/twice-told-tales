@@ -94,7 +94,6 @@ export const en = {
   'edition.now': 'Chapter {n}: {title}',
 
   'shelf.label': 'The books',
-  'shelf.title': 'The Shelf',
   'shelf.kicker': 'A word game of classic stories',
   'shelf.intro': 'Find the hidden words, and a book’s story comes back together, one illustrated scene at a time.',
   'shelf.stats': '{books} books · {chapters} illustrated chapters · read aloud',
