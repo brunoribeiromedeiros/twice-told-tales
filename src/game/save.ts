@@ -22,10 +22,12 @@ export interface SaveData {
   /** The finished chapters, by id. */
   levels: Record<string, LevelRecord>;
   /**
-   * `accent`: the narrator's voice, American or British (see VOICES in src/narration). `seenHelp`: the
-   * first chapter's guide is done. `lastBook`: the book last opened, which the shelf offers to continue.
+   * `accent`: the narrator's voice, American or British (see VOICES in src/narration). `guided`: the
+   * books whose first chapter played has had its guide. `clueChosen`: the player (or a link) picked
+   * the clue; until then it is the default. `lastBook`: the book last opened, which the shelf offers
+   * to continue.
    */
-  settings: { sound: boolean; seenHelp: boolean; clue: Clue; accent: Accent; lastBook?: string };
+  settings: { sound: boolean; guided: string[]; clue: Clue; clueChosen?: true; accent: Accent; lastBook?: string };
 }
 
 /**
@@ -43,7 +45,7 @@ const KEY = 'pages-and-pieces:v1';
 const defaults = (): SaveData => ({
   version: 1,
   levels: {},
-  settings: { sound: true, seenHelp: false, clue: 'list', accent: 'american' },
+  settings: { sound: true, guided: [], clue: 'list', accent: 'american' },
 });
 
 export const emptyProgress = (): LevelProgress => ({ found: [], done: false, misses: 0, hints: 0 });
@@ -57,8 +59,21 @@ export function loadSave(): SaveData {
     // Older saves also kept the words found in unfinished chapters: only the finished ones stay.
     const levels: SaveData['levels'] = {};
     for (const [id, p] of Object.entries(data.levels ?? {})) if (p?.done) levels[id] = { done: true };
-    const { sound, seenHelp, clue, accent, lastBook } = { ...defaults().settings, ...data.settings };
-    return { version: 1, levels, settings: { sound, seenHelp, clue: clue === 'passage' ? 'passage' : 'list', accent: accent === 'british' ? 'british' : 'american', ...(typeof lastBook === 'string' ? { lastBook } : {}) } };
+    const { sound, guided, clue, clueChosen, accent, lastBook } = { ...defaults().settings, ...data.settings };
+    // Unmarked words were once the default: only a clue the player picked themselves is kept.
+    const chosen = clueChosen === true;
+    return {
+      version: 1,
+      levels,
+      settings: {
+        sound,
+        guided: Array.isArray(guided) ? guided.filter((b): b is string => typeof b === 'string') : [],
+        clue: chosen && clue === 'passage' ? 'passage' : 'list',
+        ...(chosen ? { clueChosen: true as const } : {}),
+        accent: accent === 'british' ? 'british' : 'american',
+        ...(typeof lastBook === 'string' ? { lastBook } : {}),
+      },
+    };
   } catch {
     return defaults();
   }

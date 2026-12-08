@@ -91,7 +91,7 @@ export class App {
     const clue = LINK_MODES[mode?.toLowerCase() ?? ''];
     const voice = url.searchParams.get('voice')?.toLowerCase();
     const accent = voice === 'british' || voice === 'american' ? voice : undefined;
-    if (clue) settings.clue = clue;
+    if (clue) Object.assign(settings, { clue, clueChosen: true });
     if (accent) settings.accent = accent;
     if (clue || accent) this.persist();
     const before = url.search;
@@ -280,6 +280,7 @@ export class App {
   private makeLevel(index: number): LevelView {
     const entry = CATALOG[index];
     const id = entry.def.id;
+    const book = entry.def.book;
     let progress = this.playing.get(id);
     if (!progress) {
       progress = this.save.levels[id]?.done
@@ -312,9 +313,11 @@ export class App {
       clue: this.save.settings.clue,
       accent: this.save.settings.accent,
       intro: true,
-      guide: !this.save.settings.seenHelp,
+      // The first chapter played of each book walks the player through it, whichever chapter that is.
+      guide: !progress.done && !this.save.settings.guided.includes(book),
       onGuided: () => {
-        this.save.settings.seenHelp = true;
+        if (this.save.settings.guided.includes(book)) return;
+        this.save.settings.guided.push(book);
         this.persist();
       },
       // The book's last chapter ends the book: its desk opens the player's edition of it.
@@ -364,6 +367,7 @@ export class App {
       on: this.save.settings.clue === 'list',
       onSelect: () => {
         this.save.settings.clue = this.save.settings.clue === 'list' ? 'passage' : 'list';
+        this.save.settings.clueChosen = true;
         this.persist();
         if (this.route.screen === 'level') this.refresh();
       },
