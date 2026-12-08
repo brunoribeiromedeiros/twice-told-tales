@@ -29,8 +29,9 @@ export interface SaveData {
 }
 
 /**
- * What the player reads to find the words: the chapter's passage, unmarked (the hidden words are
- * somewhere in it), or the old list of the words themselves. Kept as a choice while both are playtested.
+ * What the player reads to find the words: the chapter's passage with the words to find marked in
+ * it (`list`, the default: quick to pick up), or unmarked (`passage`: the hidden words are somewhere
+ * in it, for the player to spot).
  */
 export type Clue = 'passage' | 'list';
 
@@ -42,7 +43,7 @@ const KEY = 'pages-and-pieces:v1';
 const defaults = (): SaveData => ({
   version: 1,
   levels: {},
-  settings: { sound: true, seenHelp: false, clue: 'passage', accent: 'american' },
+  settings: { sound: true, seenHelp: false, clue: 'list', accent: 'american' },
 });
 
 export const emptyProgress = (): LevelProgress => ({ found: [], done: false, misses: 0, hints: 0 });
@@ -57,7 +58,7 @@ export function loadSave(): SaveData {
     const levels: SaveData['levels'] = {};
     for (const [id, p] of Object.entries(data.levels ?? {})) if (p?.done) levels[id] = { done: true };
     const { sound, seenHelp, clue, accent, lastBook } = { ...defaults().settings, ...data.settings };
-    return { version: 1, levels, settings: { sound, seenHelp, clue: clue === 'list' ? 'list' : 'passage', accent: accent === 'british' ? 'british' : 'american', ...(typeof lastBook === 'string' ? { lastBook } : {}) } };
+    return { version: 1, levels, settings: { sound, seenHelp, clue: clue === 'passage' ? 'passage' : 'list', accent: accent === 'british' ? 'british' : 'american', ...(typeof lastBook === 'string' ? { lastBook } : {}) } };
   } catch {
     return defaults();
   }

@@ -39,7 +39,7 @@ export interface LevelViewOptions {
   onChapters(): void;
   /** What the chapter's menu offers besides starting over (sound, how to play). */
   menuItems(): SheetItem[];
-  /** What the player reads to find the words: the unmarked passage (default), or the list of words. */
+  /** What the player reads to find the words: the passage with them marked (default), or unmarked. */
   clue?: Clue;
   /** The narrator's accent, where the chapter has narration (American by default). */
   accent?: Accent;

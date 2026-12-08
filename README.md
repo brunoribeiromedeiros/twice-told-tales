@@ -6,15 +6,15 @@ Read a short scene from *A Christmas Carol*, *Pride and Prejudice* or *Jane Eyre
 
 **[▶ Play it in your browser](https://brunoribeiromedeiros.github.io/twice-told-tales/)**: no sign-up, it works on a phone.
 
-![The shelf: the game's first screen, with the book to start with and the books on their shelves](docs/media/shelf.jpg)
+![The shelf: the game's first screen, the books on their shelves](docs/media/shelf.jpg)
 
 ## How it plays
 
-1. **Read the scene.** A few lines retell the chapter in plain modern English, keeping the book's best-known lines. Some of its words are hidden in the grid below, unmarked, so reading closely is part of the puzzle. It can be read aloud too, word by word.
-2. **Trace the words.** Every letter belongs to exactly one word. Words never cross or run diagonally, but they bend into L, Z and square shapes, like Tetris pieces. Stuck? The bulb points to a word, then its first letter, then its whole path.
+1. **Read the scene.** A few lines retell the chapter in plain modern English, keeping the book's best-known lines. The words to find are marked in it. It can be read aloud too, word by word.
+2. **Trace the words.** Every letter belongs to exactly one word. Words never cross or run diagonally, but they bend into L, Z and square shapes, like Tetris pieces. Stuck? The bulb lights a word's first letter, then its whole path. For more of a challenge, turn off *Mark the words to find* in the menu: the hidden words are then left for you to spot in the scene.
 3. **Uncover the picture.** Each word found clears its piece of the board and shows that part of the illustration. When the last one falls into place, the finished plate lands on a desk beside the scene, and the next chapter opens.
 
-![A chapter part-way through: three words found in the passage, their pieces of the illustration showing on the board](docs/media/chapter.jpg)
+![A chapter part-way through: the words to find marked in the passage, three of them found, their pieces of the illustration showing on the board](docs/media/chapter.jpg)
 
 | The shelf | A chapter | Chapter done | A book's chapters |
 |---|---|---|---|
@@ -62,8 +62,8 @@ A link can set the game up, e.g. for playtests. The choice is kept as if made in
 
 | Link | Sets |
 |---|---|
-| `?mode=story` | the story passage is the clue (the default) |
-| `?mode=words` | the word list is the clue |
+| `?mode=words` | the words to find are marked in the passage (the default) |
+| `?mode=story` | the passage is unmarked: spotting the hidden words is part of the puzzle |
 | `?voice=american` / `?voice=british` | the narrator |
 
 They combine: `https://brunoribeiromedeiros.github.io/twice-told-tales/?mode=words&voice=british`.

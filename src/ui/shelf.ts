@@ -13,12 +13,10 @@ export interface ShelfBook {
   total: number;
 }
 
-/** The book put first, above the shelves, with a button straight into the chapter to read next. */
+/** The book being read, above the shelves, with a button straight into the chapter to read next. */
 export interface ShelfFeature {
   key: string;
   book: Book;
-  /** A new player's first book (start here), rather than the one they were reading (continue). */
-  fresh: boolean;
   scenes: number;
   /** Chapters finished so far. */
   done: number;
@@ -98,26 +96,24 @@ export class Shelf {
    * reading rather than choosing; afterwards, the book they were in, at the chapter they're on.
    */
   private feature(f: ShelfFeature): HTMLElement {
-    const go = h('button', { type: 'button', class: 'btn btn--primary feature-go', onclick: () => f.onGo() }, t(f.fresh ? 'shelf.begin' : 'shelf.resume'), svg(ICONS.arrow));
+    const go = h('button', { type: 'button', class: 'btn btn--primary feature-go', onclick: () => f.onGo() }, t('shelf.resume'), svg(ICONS.arrow));
     return h(
       'section',
-      { class: 'feature', 'aria-label': t(f.fresh ? 'shelf.startHere' : 'shelf.continueHere') },
+      { class: 'feature', 'aria-label': t('shelf.continueHere') },
       h('button', { type: 'button', class: 'feature-cover', tabindex: '-1', 'aria-hidden': 'true', onclick: () => f.onGo() }, h('img', { src: f.book.cover, alt: '', decoding: 'async' })),
       h(
         'div',
         { class: 'feature-text' },
-        h('p', { class: 'eyebrow' }, t(f.fresh ? 'shelf.startHere' : 'shelf.continueHere')),
+        h('p', { class: 'eyebrow' }, t('shelf.continueHere')),
         h('h2', {}, f.book.title),
         h('p', { class: 'feature-by' }, `${f.book.author} · ${f.book.year}`),
-        h('p', { class: 'feature-blurb' }, f.fresh ? `${f.book.blurb} ${t('shelf.featuredNote', { count: f.scenes })}` : t('shelf.nextUp', { n: roman(f.next.chapter), title: f.next.title })),
-        f.fresh
-          ? ''
-          : h(
-              'p',
-              { class: 'feature-progress', style: `--read: ${f.done / f.scenes}` },
-              h('span', { class: 'book-progress', 'aria-hidden': 'true' }, h('span', {})),
-              tn('shelf.progress', f.scenes, { done: f.done }),
-            ),
+        h('p', { class: 'feature-blurb' }, t('shelf.nextUp', { n: roman(f.next.chapter), title: f.next.title })),
+        h(
+          'p',
+          { class: 'feature-progress', style: `--read: ${f.done / f.scenes}` },
+          h('span', { class: 'book-progress', 'aria-hidden': 'true' }, h('span', {})),
+          tn('shelf.progress', f.scenes, { done: f.done }),
+        ),
         go,
       ),
     );

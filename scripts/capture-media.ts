@@ -110,7 +110,7 @@ class Page {
 const reading = (book: string, done: string[]) => ({
   version: 1,
   levels: Object.fromEntries(done.map((id) => [id, { done: true }])),
-  settings: { sound: false, seenHelp: true, clue: 'passage', accent: 'american', lastBook: book },
+  settings: { sound: false, seenHelp: true, clue: 'list', accent: 'american', lastBook: book },
 });
 
 const CAROL = ['carol-1-humbug', 'carol-1-the-knocker'];

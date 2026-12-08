@@ -1,4 +1,4 @@
-import { BOOKS, FEATURED_BOOK } from '../core/books.ts';
+import { BOOKS } from '../core/books.ts';
 import { emptyProgress, loadSave, writeSave, type Clue, type LevelProgress } from '../game/save.ts';
 import { Session } from '../game/session.ts';
 import { detectLocale, setLocale, t, type MessageKey } from '../i18n/index.ts';
@@ -237,13 +237,12 @@ export class App {
   }
 
   /**
-   * The book the shelf puts first, with a button straight into it: for a new player, FEATURED_BOOK
-   * (start here); after that, the book last opened, at the chapter to read next (continue).
+   * The book the shelf puts first, with a button straight into it: the book last opened, at the
+   * chapter to read next (continue). A new player has none: they pick a book from the shelf.
    */
   private featured(): ShelfFeature | undefined {
-    const fresh = !Object.keys(this.save.levels).length;
-    const key = fresh ? FEATURED_BOOK : this.save.settings.lastBook;
-    if (!key || !BOOKS[key]) return undefined;
+    const key = this.save.settings.lastBook;
+    if (!key || !BOOKS[key] || !Object.keys(this.save.levels).length) return undefined;
     const chapters = this.chaptersOf(key);
     const next = this.currentChapter(key);
     if (!chapters.length || next === undefined) return undefined;
@@ -251,7 +250,6 @@ export class App {
     return {
       key,
       book: BOOKS[key],
-      fresh,
       scenes: chapters.length,
       done: chapters.filter((i) => this.isDone(i)).length,
       next: { chapter: def.chapter, title: def.title },
@@ -358,7 +356,7 @@ export class App {
     };
   }
 
-  /** While both are playtested: the old list of words to find, instead of the unmarked passage. */
+  /** The words to find marked in the passage (the default), or left for the player to spot. */
   private clueItem(): SheetItem {
     return {
       icon: ICONS.list,

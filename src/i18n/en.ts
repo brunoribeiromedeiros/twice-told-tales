@@ -108,11 +108,8 @@ export const en = {
   'shelf.progress_one': '{done} of {count} chapter read',
   'shelf.progress_other': '{done} of {count} chapters read',
   'shelf.finished': 'Read to the end',
-  'shelf.startHere': 'Start here',
   'shelf.continueHere': 'Continue reading',
-  'shelf.featuredNote': 'The whole story in {count} short scenes, each one read aloud if you like.',
   'shelf.nextUp': 'Next: chapter {n}, “{title}”',
-  'shelf.begin': 'Begin the story',
   'shelf.resume': 'Continue',
 
   'library.label': 'The book’s chapters',

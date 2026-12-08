@@ -36,12 +36,6 @@ export const SHELVES: Record<ShelfId, { title: string; blurb: string }> = {
   heroines: { title: 'The Heroines', blurb: 'Jane Eyre and Little Women.' },
 };
 
-/**
- * The book a new player is shown first, with a button straight into its first chapter: short
- * and complete. A Christmas Carol for the end of the year; change it with the season.
- */
-export const FEATURED_BOOK = 'a-christmas-carol';
-
 export const BOOKS: Record<string, Book> = {
   'pride-and-prejudice': {
     title: 'Pride and Prejudice',
